@@ -126,7 +126,7 @@ A command on PATH is often a symlink into a different package. On Ubuntu, `/usr/
 |---|---|---|
 | uv | `uv-receipt.toml` in the environment root (`resolved.parent.parent`) | Tool directory name |
 | pipx | `pipx_metadata.json` in the environment root (`resolved.parent.parent`) | `main_package.package` in the metadata |
-| brew | Match `Cellar/<formula>/<version>` in `resolved` | Path |
+| brew | Match `Cellar/<formula>/<version>` in `resolved`, with `INSTALL_RECEIPT.json` in that keg | Path |
 | dpkg | Scan `/var/lib/dpkg/info/*.list` for an exact path match | `.list` filename |
 
 ### pipx notes
@@ -137,6 +137,7 @@ A command on PATH is often a symlink into a different package. On Ubuntu, `/usr/
 ### brew notes
 
 - The pattern covers `/opt/homebrew`, `/usr/local` and Linuxbrew.
+- Homebrew writes `INSTALL_RECEIPT.json` into every keg it installs. Requiring it stops an unrelated directory named `Cellar` from matching.
 - Casks (`Caskroom`) aren't detected.
 
 ### dpkg rules
