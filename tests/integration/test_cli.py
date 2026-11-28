@@ -3,6 +3,7 @@
 import os
 import shutil
 import subprocess
+import sys
 import sysconfig
 from pathlib import Path
 from typing import NoReturn
@@ -62,3 +63,47 @@ def test_brew_formula() -> None:
         skip_or_fail("brew's hello formula isn't installed")
 
     assert run_whichowns(str(hello)).stdout == f"{hello}: hello (brew)\n"
+
+
+def require_dpkg_query() -> str:
+    """Return dpkg-query's path, or skip where dpkg can't exist."""
+    # dpkg can't exist on macOS, so this skips even in CI.
+    if sys.platform != "linux":
+        pytest.skip("dpkg only runs on Linux")
+    dpkg_query = shutil.which("dpkg-query")
+    if dpkg_query is None:
+        skip_or_fail("dpkg isn't installed")
+    return dpkg_query
+
+
+@pytest.mark.parametrize("command", ["ls", "grep", "tar", "dpkg"])
+def test_dpkg_matches_dpkg_query(command: str) -> None:
+    """A command from a Debian package is reported as dpkg-query reports it."""
+    dpkg_query = require_dpkg_query()
+    found = shutil.which(command)
+    if found is None:
+        pytest.skip(f"{command} isn't on PATH")
+    query = subprocess.run(  # noqa: S603
+        [dpkg_query, "-S", Path(found).resolve()],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    # dpkg-query misses files listed under their pre-merged-/usr spelling; the
+    # nc test covers those.
+    if query.returncode != 0:
+        pytest.skip(f"dpkg-query doesn't find {command}")
+    # Output is "package[:arch]: path".
+    package = query.stdout.partition(": ")[0].partition(":")[0]
+
+    assert run_whichowns(command).stdout == f"{command}: {package} (dpkg)\n"
+
+
+def test_dpkg_merged_usr() -> None:
+    """The nc command is found even where netcat-openbsd lists it under /bin."""
+    require_dpkg_query()
+    if shutil.which("nc") is None:
+        skip_or_fail("nc isn't installed")
+
+    assert run_whichowns("nc").stdout == "nc: netcat-openbsd (dpkg)\n"
