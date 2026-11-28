@@ -25,4 +25,4 @@ $ whichowns nope
 whichowns: nope: command not found
 ```
 
-Homebrew formulae are detected on macOS and Linux. Commands from other package managers are reported as unmanaged for now.
+Homebrew formulae are detected on macOS and Linux, and dpkg packages on Debian, Ubuntu and their derivatives. Commands from other package managers are reported as unmanaged for now.

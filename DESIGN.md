@@ -144,7 +144,7 @@ A command on PATH is often a symlink into a different package. On Ubuntu, `/usr/
 
 - The manager is reported as `dpkg`. Every Debian install method (apt, aptitude, nala, `dpkg -i`, …) writes to the same database, and none of them records which tool was used.
 - Check `resolved`, then `path`.
-- Merged `/usr`: for a candidate under `/usr/bin`, `/usr/sbin` or `/usr/lib*`, also try the same path without the `/usr` prefix when that top-level directory (such as `/bin`) is a symlink to its `/usr` counterpart. Some packages still list the old spelling. For example, `netcat-openbsd` lists `/bin/nc.openbsd`, but the file resolves to `/usr/bin/nc.openbsd`.
+- Merged `/usr`: for a candidate under `/usr/bin`, `/usr/sbin` or `/usr/lib*`, also try the same path without the `/usr` prefix when that top-level directory (such as `/bin`) is a symlink to its `/usr` counterpart. Some packages on older releases still list the old spelling. For example, Ubuntu 24.04's `netcat-openbsd` lists `/bin/nc.openbsd`, but the file resolves to `/usr/bin/nc.openbsd`. Ubuntu 26.04 lists the `/usr` spelling.
 - Strip any `:arch` suffix from the filename, such as `clang-format:amd64.list`.
 - Don't call `dpkg-query` at runtime.
 - Skip diversions for now, so a diverted command may show as unmanaged or get the wrong owner.
@@ -174,7 +174,7 @@ Integration tests live in `tests/integration/`, carry the `integration` marker, 
 | brew | `$(brew --prefix)/bin/hello`, from the `hello` formula that CI installs |
 | dpkg | Commands on `PATH`, compared against `dpkg-query -S` on each command's resolved path, skipping any it doesn't find; plus `nc` → `netcat-openbsd` for merged `/usr` |
 
-uv and pipx install into temporary directories, so these tests never change a developer's real setup. The `dpkg-query` comparison can't catch merged-`/usr` misses, because `dpkg-query -S` has the same gap; the `nc` test covers them.
+uv and pipx install into temporary directories, so these tests never change a developer's real setup. The `dpkg-query` comparison can't catch merged-`/usr` misses, because `dpkg-query -S` has the same gap; the `nc` test covers them on releases that still list `/bin/nc.openbsd`.
 
 ## Build order
 

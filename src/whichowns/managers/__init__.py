@@ -2,10 +2,12 @@
 
 from collections.abc import Iterable
 
-from whichowns.managers import brew
+from whichowns.managers import brew, dpkg
 from whichowns.models import Detector, Location, Owner
 
-DETECTORS: tuple[Detector, ...] = (brew.detect,)
+# dpkg goes last: it reads every package's file list, so it's the slowest, and
+# the other managers install into paths dpkg doesn't list.
+DETECTORS: tuple[Detector, ...] = (brew.detect, dpkg.detect)
 
 
 def find_owner(

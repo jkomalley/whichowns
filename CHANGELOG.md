@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- dpkg detection: a command installed from a Debian package, by apt or any other tool, is reported as `<package> (dpkg)`. Diverted commands aren't handled. ([#12](https://github.com/jkomalley/whichowns/issues/12))
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
