@@ -6,8 +6,14 @@ import pytest
 
 from whichowns import cli
 from whichowns.cli import main
-from whichowns.managers import brew
+from whichowns.managers import brew, dpkg
 from whichowns.models import Location, Owner
+
+
+@pytest.fixture(autouse=True)
+def no_dpkg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep the host's dpkg database out of tests that run the real detectors."""
+    monkeypatch.setattr(dpkg, "INFO_DIR", tmp_path / "no-dpkg")
 
 
 def make_executable(path: Path) -> Path:
